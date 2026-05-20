@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTrack — Workout & Nutrition Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🔥</div>
+      <div><div class="brand-name">FitTrack</div><div class="brand-sub">v3.0</div></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="switchTab('workouts',this)"><span class="ni">🏋️</span> Workouts</div>
+      <div class="nav-item" onclick="switchTab('log',this)"><span class="ni">📋</span> Log session</div>
+      <div class="nav-item" onclick="switchTab('nutrition',this)"><span class="ni">🥗</span> Nutrition</div>
+      <div class="nav-item" onclick="switchTab('week',this)"><span class="ni">📊</span> Weekly view</div>
+    </nav>
+  </div>
+
+  <main class="main">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Burned</div><div class="stat-val green" id="sBurned">0</div><div class="stat-unit">kcal today</div></div>
+      <div class="stat-card"><div class="stat-label">Consumed</div><div class="stat-val" id="sConsumed">0</div><div class="stat-unit">kcal today</div></div>
+      <div class="stat-card"><div class="stat-label">Net balance</div><div class="stat-val" id="sNet">0</div><div class="stat-unit">kcal</div></div>
+      <div class="stat-card"><div class="stat-label">Sessions</div><div class="stat-val" id="sSessions">0</div><div class="stat-unit">today</div></div>
+      <div class="stat-card"><div class="stat-label">Weekly goal</div><div class="stat-val" id="sGoal">0</div><div class="stat-unit">% complete</div></div>
+    </div>
+
+    <!-- WORKOUTS -->
+    <div class="tab-pane active" id="tab-workouts">
+      <div class="sec-header"><div class="sec-title">Exercise library</div></div>
+      <div class="formula">⚡ Calories = (MET × weight_kg × hours) + (sets × reps × 0.15)</div>
+      <div class="custom-bar">
+        <input id="cxName" placeholder="Exercise name">
+        <input id="cxMet" type="number" placeholder="MET" min="1" max="20" step="0.1" style="max-width:80px;flex:none;">
+        <select id="cxCat"><option>Cardio</option><option>Strength</option><option>Flexibility</option></select>
+        <button onclick="addCustom()">+ Add</button>
+      </div>
+      <div class="ex-grid" id="workoutList"></div>
+    </div>
+
+    <!-- LOG SESSION -->
+    <div class="tab-pane" id="tab-log">
+      <div class="sec-header"><div class="sec-title">Log a workout session</div></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="field" style="margin-bottom:10px;"><label>Exercise</label><select id="logEx" onchange="updatePreview()"></select></div>
+          <div class="form-row">
+            <div class="field"><label>Weight (kg)</label><input type="number" id="logKg" value="70" min="1" max="300" oninput="updatePreview()"></div>
+            <div class="field"><label>Duration (min)</label><input type="number" id="logMins" value="30" min="1" max="300" oninput="updatePreview()"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Sets</label><input type="number" id="logSets" value="3" min="0" max="100" oninput="updatePreview()"></div>
+            <div class="field"><label>Reps</label><input type="number" id="logReps" value="10" min="0" max="9999" oninput="updatePreview()"></div>
+          </div>
+          <div class="preview-box" id="calPreview"><span class="big">— kcal</span></div>
+          <button class="btn-primary" onclick="logWorkout()">+ Add session</button>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:12px;">Today's sessions</div>
+          <div class="log-list" id="loggedList"><span style="color:var(--text3);">No sessions yet.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUTRITION -->
+    <div class="tab-pane" id="tab-nutrition">
+      <div class="sec-header"><div class="sec-title">Nutrition tracker</div></div>
+      <div class="macro-row">
+        <div class="macro-card"><div class="macro-num" id="mProtein" style="color:#185FA5;">0g</div><div class="macro-lbl">Protein</div></div>
+        <div class="macro-card"><div class="macro-num" id="mCarbs" style="color:var(--orange);">0g</div><div class="macro-lbl">Carbs</div></div>
+        <div class="macro-card"><div class="macro-num" id="mFat" style="color:var(--red);">0g</div><div class="macro-lbl">Fat</div></div>
+      </div>
+      <div class="balance-bar-wrap">
+        <div class="balance-labels"><span id="netLabel">0 burned · 0 eaten · net 0 kcal</span></div>
+        <div class="balance-bar"><div class="balance-fill" id="netFill" style="width:0%;background:var(--green-mid);"></div></div>
+      </div>
+      <div class="sec-header" style="margin-top:8px;"><div class="sec-title">Quick-add food</div></div>
+      <div class="food-quick" id="foodGrid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:12px;">Custom food</div>
+          <div class="field" style="margin-bottom:8px;"><label>Name</label><input id="fName" placeholder="e.g. Avocado toast"></div>
+          <div class="field" style="margin-bottom:8px;"><label>Calories (kcal)</label><input type="number" id="fCal" placeholder="0" oninput="updateFoodPreview()"></div>
+          <div class="form-row">
+            <div class="field"><label>Protein (g)</label><input type="number" id="fProtein" placeholder="0"></div>
+            <div class="field"><label>Carbs (g)</label><input type="number" id="fCarbs" placeholder="0"></div>
+          </div>
+          <div class="field" style="margin-bottom:8px;"><label>Fat (g)</label><input type="number" id="fFat" placeholder="0"></div>
+          <div class="preview-box" id="foodPreview" style="background:var(--orange-light);border-color:#ffcc80;">Fill in calories to preview</div>
+          <button class="btn-primary" style="background:var(--orange);" onclick="logFood()">+ Log food</button>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:12px;">Today's food log</div>
+          <div class="log-list" id="foodLog"><span style="color:var(--text3);">No food logged yet.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY -->
+    <div class="tab-pane" id="tab-week">
+      <div class="sec-header"><div class="sec-title">Weekly overview</div></div>
+      <div class="week-legend">
+        <span><span class="legend-dot" style="background:var(--green-mid);"></span>Burned</span>
+        <span><span class="legend-dot" style="background:var(--orange);"></span>Consumed</span>
+      </div>
+      <div class="week-bars" id="weekBars"></div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
